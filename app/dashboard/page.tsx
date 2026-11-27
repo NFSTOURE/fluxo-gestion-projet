@@ -92,7 +92,7 @@ export default function DashboardPage() {
 
   async function logout() {
     await supabase.auth.signOut()
-    router.replace('/login')
+    router.replace('/')
   }
 
   async function changePlan(id: PlanId) {

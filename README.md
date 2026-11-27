@@ -30,6 +30,14 @@ Dans Supabase > SQL Editor, exécuter dans l'ordre :
 
 1. `supabase.sql` : table `profiles`, rôles, trigger d'inscription.
 2. `supabase-projets.sql` : abonnements, projets, tâches, règles de sécurité et droits.
+3. `supabase-admin.sql` : création de comptes admin avec code secret, suppression de comptes par l'admin.
+
+Puis définir le code administrateur (à garder secret, ne pas le publier) :
+
+```sql
+insert into public.app_secrets (key, value) values ('admin_code', 'votre-code-secret')
+on conflict (key) do update set value = excluded.value;
+```
 
 Pour passer un compte administrateur :
 

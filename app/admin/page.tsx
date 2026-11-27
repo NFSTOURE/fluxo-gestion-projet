@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { PLANS, getPlan, type PlanId } from '@/lib/plans'
+import SignupChart from './signup-chart'
 import '../auth.css'
 
 type Role = 'member' | 'admin'
@@ -105,7 +106,7 @@ export default function AdminPage() {
 
   async function logout() {
     await supabase.auth.signOut()
-    router.replace('/login')
+    router.replace('/')
   }
 
   async function updateProfile(p: Profile, patch: Partial<Pick<Profile, 'role' | 'plan'>>, question: string) {
@@ -130,14 +131,28 @@ export default function AdminPage() {
     }
   }
 
-  function toggleRole(p: Profile) {
-    const next: Role = p.role === 'admin' ? 'member' : 'admin'
+  async function deleteUser(p: Profile) {
     const who = p.full_name || p.email || 'cet utilisateur'
-    void updateProfile(
-      p,
-      { role: next },
-      next === 'admin' ? `Donner les droits administrateur à ${who} ?` : `Retirer les droits administrateur à ${who} ?`
-    )
+    if (!window.confirm(`Supprimer définitivement le compte de ${who} ?\nSes projets et ses tâches seront aussi supprimés.`)) return
+    setError(null)
+    setBusyId(p.id)
+    try {
+      const { error } = await supabase.rpc('admin_delete_user', { target: p.id })
+      if (error) {
+        setError(error.message)
+        return
+      }
+      setProfiles((list) => list.filter((x) => x.id !== p.id))
+      setCounts((c) => {
+        const next = { ...c }
+        delete next[p.id]
+        return next
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Une erreur inattendue est survenue.')
+    } finally {
+      setBusyId(null)
+    }
   }
 
   function changePlan(p: Profile, plan: PlanId) {
@@ -154,6 +169,8 @@ export default function AdminPage() {
       return (p.full_name ?? '').toLowerCase().includes(q) || (p.email ?? '').toLowerCase().includes(q)
     })
   }, [profiles, search, planFilter])
+
+  const signupDates = useMemo(() => profiles.map((p) => p.created_at), [profiles])
 
   const stats = useMemo(() => {
     const since = now === null ? null : now - WEEK_MS
@@ -218,6 +235,8 @@ export default function AdminPage() {
           <div className="ad-stat"><b>{stats.paying}</b><span>abonnés payants</span></div>
           <div className="ad-stat"><b>{stats.admins}</b><span>administrateur{stats.admins > 1 ? 's' : ''}</span></div>
         </section>
+
+        {now !== null && <SignupChart dates={signupDates} now={now} />}
 
         <div className="ad-plans" role="group" aria-label="Filtrer par abonnement">
           <button type="button" className={planFilter === 'all' ? 'on' : ''} onClick={() => setPlanFilter('all')}>
@@ -298,18 +317,12 @@ export default function AdminPage() {
                       <td>{dateFr.format(new Date(p.created_at))}</td>
                       <td>
                         <button
-                          className={`btn sm ${p.role === 'admin' ? 'btn-ghost' : 'btn-primary'}`}
+                          className="btn sm ad-delete"
                           type="button"
                           disabled={isMe || busyId === p.id}
-                          onClick={() => toggleRole(p)}
+                          onClick={() => deleteUser(p)}
                         >
-                          {isMe
-                            ? "C'est vous"
-                            : busyId === p.id
-                              ? 'Enregistrement…'
-                              : p.role === 'admin'
-                                ? 'Retirer admin'
-                                : 'Passer admin'}
+                          {isMe ? "C'est vous" : busyId === p.id ? 'Suppression…' : 'Supprimer le compte'}
                         </button>
                       </td>
                     </tr>

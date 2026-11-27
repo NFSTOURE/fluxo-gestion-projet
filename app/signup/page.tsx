@@ -13,6 +13,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [plan, setPlan] = useState<PlanId>('decouverte')
+  const [accountType, setAccountType] = useState<'member' | 'admin'>('member')
+  const [adminCode, setAdminCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -23,20 +25,35 @@ export default function SignupPage() {
       setError('Le mot de passe doit contenir au moins 8 caractères.')
       return
     }
+    const wantsAdmin = accountType === 'admin'
+    if (wantsAdmin && !adminCode.trim()) {
+      setError('Saisissez le code administrateur.')
+      return
+    }
     setLoading(true)
     try {
+      const meta: Record<string, string> = { full_name: fullName.trim(), plan }
+      if (wantsAdmin) meta.admin_code = adminCode.trim()
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { full_name: fullName.trim(), plan } },
+        options: { data: meta },
       })
       if (error) {
-        setError(error.message)
+        // Un code faux bloque l'inscription côté base ; Supabase renvoie alors une erreur générique.
+        setError(wantsAdmin && /database error/i.test(error.message)
+          ? 'Code administrateur invalide.'
+          : error.message)
         return
       }
       // Confirmation par e-mail désactivée dans Supabase : la session est renvoyée directement.
-      if (data.session) {
-        router.push('/dashboard')
+      if (data.session && data.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', data.user.id)
+          .maybeSingle()
+        router.push(profile?.role === 'admin' ? '/admin' : '/dashboard')
         return
       }
       setError(
@@ -75,6 +92,28 @@ export default function SignupPage() {
             <input id="password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
             <small>8 caractères minimum.</small>
           </div>
+
+          <fieldset className="au-plans">
+            <legend>Type de compte</legend>
+            <div className="au-types">
+              <label className={`au-plan${accountType === 'member' ? ' on' : ''}`}>
+                <input type="radio" name="accountType" checked={accountType === 'member'} onChange={() => setAccountType('member')} />
+                <span><b>Utilisateur</b><small>Projets et tâches</small></span>
+              </label>
+              <label className={`au-plan${accountType === 'admin' ? ' on' : ''}`}>
+                <input type="radio" name="accountType" checked={accountType === 'admin'} onChange={() => setAccountType('admin')} />
+                <span><b>Administrateur</b><small>Gestion des comptes</small></span>
+              </label>
+            </div>
+          </fieldset>
+
+          {accountType === 'admin' && (
+            <div className="au-field">
+              <label htmlFor="adminCode">Code administrateur</label>
+              <input id="adminCode" type="password" autoComplete="off" value={adminCode} onChange={(e) => setAdminCode(e.target.value)} />
+              <small>Code secret fourni par le responsable du site.</small>
+            </div>
+          )}
 
           <fieldset className="au-plans">
             <legend>Votre abonnement</legend>

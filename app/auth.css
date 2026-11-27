@@ -60,6 +60,9 @@
 .au-plan input{accent-color:var(--blue)}
 .au-plan span{flex:1;display:grid;line-height:1.25}
 .au-plan span small{color:var(--ink2);font-size:.78rem}
+.au-types{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.ad-delete{color:#B4321F;background:#FFF0EE;border-color:#FFD2CB}
+.ad-delete:hover:not(:disabled){border-color:#B4321F}
 .au-plan em{font-style:normal;font-weight:600;font-size:.82rem;color:var(--ink2);text-align:right}
 
 /* ===== Badges d'offre (partagés) ===== */
@@ -77,6 +80,28 @@
 .ad-plan-select:disabled{opacity:.6;cursor:wait}
 .ad-sub{display:block;margin-top:.25rem;color:var(--ink2);font-size:.76rem}
 .ad-activity{font-weight:600;line-height:1.3}.ad-activity small{font-weight:400;color:var(--ink2)}
+
+/* ===== Admin : graphique des créations de comptes ===== */
+.ad-chart{margin:0 0 2rem;padding:1.4rem 1.6rem;background:#fff;border:1px solid var(--line);border-radius:var(--r-l)}
+.ad-chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem}
+.ad-chart-head h2{font-size:1.25rem;margin-bottom:.2rem}
+.ad-seg{display:inline-flex;padding:3px;background:#F1F2F7;border-radius:999px}
+.ad-seg button{padding:.35rem .9rem;font:inherit;font-size:.82rem;font-weight:600;color:var(--ink2);background:transparent;border:0;border-radius:999px;cursor:pointer}
+.ad-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,30,90,.15)}
+.ad-chart-box{position:relative;overflow:hidden}
+.ad-chart-box svg{display:block}
+.ad-chart-box .grid{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
+.ad-chart-box .tick{fill:var(--ink2);font:500 11px var(--f-b)}
+.ad-chart-box .val{fill:var(--ink);font:600 12px var(--f-b)}
+.ad-chart-box .bar{fill:var(--blue);transition:opacity .15s}
+.ad-chart-box .bar.dim{opacity:.35}
+.ad-chart-box .hit{fill:transparent;cursor:default;outline:none}
+.ad-chart-box .hit:focus-visible{fill:rgba(59,91,255,.08)}
+.ad-tip{position:absolute;transform:translate(-50%,-100%);display:grid;gap:.05rem;padding:.45rem .7rem;background:var(--ink);color:#fff;border-radius:10px;font-size:.8rem;line-height:1.3;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
+.ad-tip small{opacity:.7;font-size:.72rem}
+.ad-chart-table{margin-top:.8rem}
+.ad-chart-table summary{cursor:pointer;color:var(--ink2);font-size:.85rem;font-weight:600}
+.ad-chart-table .ad-table{min-width:0;margin-top:.6rem;border:1px solid var(--line);border-radius:var(--r-m)}
 
 /* ===== Espace personnel (.db-) ===== */
 .db-top{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:1rem;margin:2rem 0}
